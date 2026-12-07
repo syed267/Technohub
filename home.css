@@ -8,7 +8,6 @@
   box-sizing: border-box;
 }
 
-
 html,
 body {
   width: 100%;
@@ -17,7 +16,6 @@ body {
   padding: 0;
   overflow-x: hidden;
   scroll-behavior: smooth;
-
 }
 
 body {
@@ -57,6 +55,29 @@ img { max-width: 100%; }
 @keyframes shimmer {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(100%); }
+}
+@keyframes slowSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes pulseRing {
+  0% { box-shadow: 0 0 0 0 rgba(255, 62, 31, 0.6); }
+  70% { box-shadow: 0 0 0 10px rgba(255, 62, 31, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 62, 31, 0); }
+}
+@keyframes cardSheen {
+  0% { left: -75%; }
+  100% { left: 125%; }
+}
+@keyframes revealOnScroll {
+  from {
+    opacity: 0;
+    transform: translateY(36px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 /* =========================================================
@@ -247,8 +268,10 @@ img { max-width: 100%; }
   width: 44cqw;
   height: 44cqw;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px dashed rgba(236, 220, 172, 0.16);
   z-index: 2;
+  animation: slowSpin 45s linear infinite;
+  pointer-events: none;
 }
 
 /* ---------- WORKER IMAGE ---------- */
@@ -558,9 +581,29 @@ img { max-width: 100%; }
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+  overflow: hidden;
   animation: fadeUp 0.6s both;
   transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
   border: 1px solid rgba(255,255,255,0.05);
+}
+.who-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(236, 220, 172, 0.08),
+    transparent
+  );
+  transform: skewX(-20deg);
+  pointer-events: none;
+}
+.who-card:hover::before {
+  animation: cardSheen 0.75s ease forwards;
 }
 .who-card:nth-child(1){ animation-delay: 0.2s; }
 .who-card:nth-child(2){ animation-delay: 0.3s; }
@@ -599,7 +642,7 @@ img { max-width: 100%; }
   background: #ff3e1f;
   border-radius: 50%;
   box-shadow: 0 0 0 3px rgba(255, 62, 31, 0.2);
-  animation: float 3s ease-in-out infinite;
+  animation: pulseRing 2.2s infinite cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* =========================================================
@@ -641,6 +684,7 @@ img { max-width: 100%; }
   grid-template-columns: 36px 1fr;
   gap: 15px;
   align-items: start;
+  cursor: pointer;
   transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
   border: 1px solid transparent;
   animation: fadeUp 0.6s both;
@@ -650,9 +694,14 @@ img { max-width: 100%; }
 .fab-card:nth-child(3){ animation-delay: 0.3s; }
 .fab-card:nth-child(4){ animation-delay: 0.4s; }
 .fab-card:hover{
-  transform: translateX(6px);
-  box-shadow: 0 10px 24px rgba(0,0,0,0.08);
-  border-color: rgba(0,0,0,0.06);
+  transform: translateX(8px);
+  background: #fdfbf7;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+  border-color: rgba(42, 32, 28, 0.15);
+}
+.fab-card:hover h3 {
+  color: #077f57;
+  transition: color 0.3s ease;
 }
 .fab-card.active { background: #fff; color: black; }
 .fab-card.active:hover{ background: #2a201c; color: #fff; }
@@ -853,23 +902,22 @@ img { max-width: 100%; }
 }
 .pmps-footer-column:hover h3::after,
 .pmps-footer-contact:hover h3::after{ width: 30px; }
+
 /* ===== FIX - SPACE BETWEEN ADDRESS AND CONTACT ===== */
 .pmps-footer-contact p {
-  margin: 0 0 8px 0; /* each address line has gap */
+  margin: 0 0 8px 0;
   line-height: 1.7;
 }
 
 .pmps-footer-contact h3:nth-of-type(2) {
-  margin-top: 28px !important; /* CONTACT heading gap - increase if you want more */
+  margin-top: 28px !important;
   display: block;
 }
 
-/* If your HTML is like: <p>address line 1</p><p>address line 2</p><h3>CONTACT</h3> */
 .pmps-footer-contact p + h3 {
   margin-top: 28px !important;
 }
 
-/* If you want even more space like 32px, use this: */
 .pmps-footer-contact p:last-of-type {
   margin-bottom: 24px;
 }
@@ -931,6 +979,38 @@ img { max-width: 100%; }
   gap: 20px;
 }
 .pmps-footer-legal p { margin-top: 0; font-size: 13px; line-height: 1.8; }
+
+/* =========================================================
+   SCROLL-DRIVEN REVEALS & ACCESSIBILITY
+   ========================================================= */
+@supports (animation-timeline: view()) {
+  .value-prop-item,
+  .who-card,
+  .fab-card,
+  .pmps-cta-content {
+    animation: revealOnScroll linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 28%;
+  }
+
+  .value-prop-headline,
+  .who-left {
+    animation: slideLeft linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 30%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 
 /* RESPONSIVE - keep your existing breakpoints */
 @media (max-width: 1100px) {
